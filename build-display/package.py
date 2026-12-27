@@ -201,7 +201,9 @@ shutil.copytree('Ghost-VR/LICENSES',app/'licenses/MCVR/src/Ghost-VR/LICENSES',di
 shutil.copyfile('ProsperoCraft/NOTICE',app/'licenses/ProsperoCraft-NOTICE.txt')
 for path,name in [('Ghost-VR/LICENSE','Ghost-VR-LICENSE.txt'),('Ghost-VR/THIRD_PARTY_NOTICES.md','Ghost-VR-NOTICES.md'),('VivecraftMod/LICENSE.md','Vivecraft-LICENSE.md')]:
  shutil.copyfile(path,app/'licenses'/name)
-(app/'licenses/PSVR2-TEST.txt').write_text("""MCVR SkyWars Test 113. Based on console-tested Test 108. No upstream endorsement.
+(app/'licenses/PSVR2-TEST.txt').write_text("""MCVR fork build 01.000.012 (v1.1-fps.1), based on MCVR v1.1 / SkyWars Test 113. No upstream endorsement.
+Fork changes: flat-screen FPS Present mode and pre-JVM AudioOut warm-up for Minecraft 1.21.11 startup.
+Source: https://github.com/Light-eng123/MCVR/tree/v1.1-fps.1
 ProsperoCraft 01.000.316 modified with a VR startup bridge and optional Fabric mod selection.
 MCVR uses PPSA73642 and separate library storage. Reports and mod suggestions are optional.
 PS VR2 output uses Ghost-VR PS5XR and core/gvr_stats.c, modified from revision 676174a94f62cd0e0cc505efd60c35e051ded1d6
@@ -399,7 +401,7 @@ with ZipFile(candidate) as z,ZipFile(base) as original:
   assert b'recordMirror' in vr.read('org/vivecraft/mixin/client_vr/MinecraftVRMixin.class')
   assert b'FrameStats' in provider and b'psBatch' in vr.read('org/vivecraft/client_vr/provider/psvr2/PSVR2$1.class')
   assert b'vkCmdCopyImageToBuffer' in vr.read('org/vivecraft/client_vr/provider/psvr2/StereoBuffers.class')
- record={'build':'MCVR SkyWars Test 113','attribute3':installed['attribute3'],'console':'UNTESTED','titleId':metadata['titleId'],'baseVersion':'01.000.316','contentVersion':version,'base_zip_sha256':digest(base),'base_eboot_reproduced':True,'intermediate_symbols_match':digest(w/'baseline.pie')==json.loads(Path('inputs/client316-build-validation.json').read_text())['symbols_sha256'],'zip_sha256':digest(candidate),'zip_bytes':candidate.stat().st_size,'eboot_sha256':digest(app/'eboot.bin'),'mod_sha256':digest(mod),'runtime_image_sha256':digest(j/'lib/modules'),'files':len(z.namelist()),'changed':changed,'added':added}
+ record={'build':'MCVR fork 01.000.012 (v1.1-fps.1)','attribute3':installed['attribute3'],'console':'Tested on PS5 14.10: Fabric 1.21.11 loaded recipes and advancements; title screen and sound not verified','titleId':metadata['titleId'],'baseVersion':'01.000.316','contentVersion':version,'base_zip_sha256':digest(base),'base_eboot_reproduced':True,'intermediate_symbols_match':digest(w/'baseline.pie')==json.loads(Path('inputs/client316-build-validation.json').read_text())['symbols_sha256'],'zip_sha256':digest(candidate),'zip_bytes':candidate.stat().st_size,'eboot_sha256':digest(app/'eboot.bin'),'mod_sha256':digest(mod),'runtime_image_sha256':digest(j/'lib/modules'),'files':len(z.namelist()),'changed':changed,'added':added}
  # Promote root metadata from the tested ZIP separately after hardware approval.
  (out/'validation.json').write_text(json.dumps(record,indent=2)+'\n')
  (out/'SHA256SUMS').write_text(record['zip_sha256']+'  PPSA73642.zip\n')

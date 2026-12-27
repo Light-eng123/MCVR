@@ -5,7 +5,9 @@
   <p><a href="#new-in-this-fork">New in this fork</a> · <a href="#hybrid-vr-and-tv">Hybrid</a> · <a href="#four-player-split-screen">TV co-op</a> · <a href="#ps-vr2-gameplay">VR gameplay</a> · <a href="#first-launch">First launch</a> · <a href="#controls">Controls</a> · <a href="docs/COMPATIBILITY.md">Mods</a> · <a href="SUPPORT.md">Report a bug</a> · <a href="docs/BUILD.md">Build</a></p>
 </div>
 
-> **Fork notice:** This is a fork of [Shadow1363/MCVR](https://github.com/Shadow1363/MCVR) by [Light-eng123](https://github.com/Light-eng123). MCVR is a fork of [ProsperoCraft](https://github.com/mateo-cogeanu/ProsperoCraft). This fork adds an FPS mode and fixes Minecraft Java 1.21.11 startup on PS5. It has source changes only; the [upstream MCVR v1.1 download](https://github.com/Shadow1363/MCVR/releases/download/v1.1/PPSA73642.zip) does not include them.
+> **Fork notice:** This is a fork of [Shadow1363/MCVR](https://github.com/Shadow1363/MCVR) by [Light-eng123](https://github.com/Light-eng123). MCVR is a fork of [ProsperoCraft](https://github.com/mateo-cogeanu/ProsperoCraft). This fork adds an FPS mode and fixes Minecraft Java 1.21.11 startup on PS5. The [upstream MCVR v1.1 download](https://github.com/Shadow1363/MCVR/releases/download/v1.1/PPSA73642.zip) does not include these changes.
+
+**[Prebuilt fork build 01.000.012 · Download PPSA73642.zip](https://github.com/Light-eng123/MCVR/releases/download/v1.1-fps.1/PPSA73642.zip)** · [SHA-256](https://github.com/Light-eng123/MCVR/releases/download/v1.1-fps.1/SHA256SUMS) · [Source](https://github.com/Light-eng123/MCVR/tree/v1.1-fps.1)
 
 ## New in this fork
 
