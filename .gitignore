@@ -12,6 +12,8 @@ __pycache__/
 !/build-display/
 /build-display/*
 !/build-display/compile.sh
+!/build-display/graphics_present.py
+!/build-display/build_lwjgl333_closures.py
 !/build-display/link.py
 !/build-display/package.py
 !/build-display/test.sh

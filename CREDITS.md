@@ -1,6 +1,8 @@
-# MCVR credits
+# MCVR fork credits
 
-MCVR is an independent fork by Shadow1363. Changes through 2026-12-17 include native stereo output, the PS VR2 Vivecraft provider, Sense controls, launcher profiles, artwork, separate storage and local reports. The [source manifest](sources.json) identifies the upstream revisions. See [NOTICE](NOTICE) and the [GPL](LICENSE) for the fork. Each component retains its own license and exceptions.
+This repository is a fork of MCVR by Light-eng123. Changes through 2026-12-27 add the flat-screen FPS mode (Present mode), a pre-JVM AudioOut warm-up for Minecraft Java 1.21.11 startup on PS5, and cross-platform host build helpers.
+
+MCVR is an independent fork of ProsperoCraft by Shadow1363. Changes through 2026-12-17 include native stereo output, the PS VR2 Vivecraft provider, Sense controls, launcher profiles, artwork, separate storage and local reports. The [source manifest](sources.json) identifies the upstream revisions. See [NOTICE](NOTICE) and the [GPL](LICENSE) for the fork. Each component retains its own license and exceptions.
 
 ## Code used in MCVR
 

@@ -46,6 +46,19 @@ def build(vr):
     assert sha(rebuilt)!=sha(p)
     args.append(rebuilt)
     continue
+   if vr and x=='inputs/119-graphics-support.o':
+    rebuilt=w/'graphics-present.o'
+    assert sha(rebuilt)==(w/'graphics-present.sha256').read_text().strip()
+    assert sha(rebuilt)!=sha(p)
+    args.append(rebuilt)
+    continue
+   if vr and x=='inputs/117-embedded-lwjgl333.o':
+    base=w/'lwjgl333-closures/117-weakened.o'
+    wrapper=w/'lwjgl333-closures/closures_wx333.o'
+    assert sha(base)==(w/'lwjgl333-closures/117-weakened.sha256').read_text().strip()
+    assert sha(wrapper)==(w/'lwjgl333-closures/closures_wx333.sha256').read_text().strip()
+    args.extend([base,wrapper])
+    continue
    if re.fullmatch(r'inputs/\d+-main316\.o',x):
     assert (w/'client_classpath.hpp').read_bytes().split(b'"')[1]+b'\0' in p.read_bytes()
     replaced.append(x)

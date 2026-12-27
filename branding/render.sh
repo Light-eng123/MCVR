@@ -1,13 +1,17 @@
 #!/bin/bash
 set -eu
+cd "$(dirname "$0")/.."
+. support/host-env.sh
+mcvr_require_compiler
+mcvr_require_python
 for tool in mcvr bc7; do
- c++ -std=c++17 -O2 "branding/$tool.cpp" $(pkg-config --libs --cflags cairo) -o "build-display/$tool-art"
+ "$CXX" -std=c++17 -O2 "branding/$tool.cpp" $(pkg-config --libs --cflags cairo) -o "build-display/$tool-art"
  "build-display/$tool-art"
 done
 magick branding/icon.png -strip PNG32:build-display/icon0.png
 magick build-display/mcvr.dds -strip -resize 800x450 branding/preview.png
 magick branding/mark.png -depth 8 rgba:build-display/mark.rgba
-python3 - <<'PY'
+$PY - <<'PY'
 from pathlib import Path
 import struct
 raw=Path("build-display/mark.rgba").read_bytes()

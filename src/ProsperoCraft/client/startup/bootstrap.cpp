@@ -1,5 +1,6 @@
 #ifdef PROSPERO_PSVR2
 #include "../launcher/mcvr_heap.hpp"
+#include "../launcher/mcvr_present.hpp"
 #endif
 #ifndef PROSPERO_CLIENT_FIXTURE_TITLE
 #define PROSPERO_CLIENT_FIXTURE_TITLE "Minecraft Original Client Startup"
@@ -24,6 +25,7 @@ extern "C" int lwjgl333_prospero_ffi_reserve_prime(void);
 extern "C" int prospero_haptic_reserve();
 extern "C" void prospero_hid_preload(void);
 extern "C" int sceAudioOutOpen(int,int,int,unsigned,unsigned,unsigned);
+extern "C" int sceAudioOutOutput(int,const void*);
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "demo_renderer.hpp"
 #include "log_share.hpp"
@@ -440,6 +442,12 @@ void run_test(int i) {
   // Reserve its real native port before native heap pressure; failure is nonfatal.
   if(client_ps5_audio_early_port>=0)client_ps5_audio_secondary_port=sceAudioOutOpen(0xff,0,0,256,48000,1);
   std::fprintf(stderr,"PS5 OpenAL AudioOut pre-JVM secondary port result=%d\n",client_ps5_audio_secondary_port);std::fflush(stderr);
+  // Warm the AudioOut output manager before JVM/native heaps grow: its lazy constructor needs libc heap.
+  if(client_ps5_audio_early_port>=0){
+   static std::int16_t silence_pcm[256*2]{};
+   const int warm_result=sceAudioOutOutput(client_ps5_audio_early_port,silence_pcm);
+   std::fprintf(stderr,"PS5 AudioOut pre-JVM manager warm result=%d\n",warm_result);std::fflush(stderr);
+  }
   (void)prospero_haptic_reserve();
   std::fprintf(stderr,"PS5 OpenAL AudioOut pre-JVM port result=%d (0x%08X)\n",client_ps5_audio_early_port,static_cast<unsigned>(client_ps5_audio_early_port));std::fflush(stderr);
   long page_size=sysconf(_SC_PAGESIZE);
@@ -482,6 +490,8 @@ void run_test(int i) {
   log_stage(heap_profile.maximum);
   log_stage(heap_profile.target);
   log_stage(heap_profile.status);
+  if (const char *present_mode = mcvr_present::begin(PROSPERO_REPORT_PATH("mcvr-present.cfg")))
+   log_stage(present_mode);
 #endif
   JavaVMOption options[]={
 #ifdef PROSPERO_FINAL_SDL_EXIT

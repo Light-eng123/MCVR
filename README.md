@@ -2,10 +2,18 @@
   <img src="branding/preview.png" alt="MCVR blue visor above a block skyline" width="800">
   <h1>MCVR</h1>
   <p>Minecraft Java Edition on PS5 · Four-player split screen, local or online · Native PS VR2 with Sense controllers · Up to 120 fps · Shaders</p>
-  <p><a href="#hybrid-vr-and-tv">Hybrid</a> · <a href="#four-player-split-screen">TV co-op</a> · <a href="#ps-vr2-gameplay">VR gameplay</a> · <a href="#first-launch">First launch</a> · <a href="#controls">Controls</a> · <a href="docs/COMPATIBILITY.md">Mods</a> · <a href="SUPPORT.md">Report a bug</a> · <a href="docs/BUILD.md">Build</a></p>
+  <p><a href="#new-in-this-fork">New in this fork</a> · <a href="#hybrid-vr-and-tv">Hybrid</a> · <a href="#four-player-split-screen">TV co-op</a> · <a href="#ps-vr2-gameplay">VR gameplay</a> · <a href="#first-launch">First launch</a> · <a href="#controls">Controls</a> · <a href="docs/COMPATIBILITY.md">Mods</a> · <a href="SUPPORT.md">Report a bug</a> · <a href="docs/BUILD.md">Build</a></p>
 </div>
 
-**[MCVR v1.1 · Download for PS5](https://github.com/Shadow1363/MCVR/releases/download/v1.1/PPSA73642.zip)** — [Shader guide](#shaders-experimental) · [SHA-256](https://github.com/Shadow1363/MCVR/releases/download/v1.1/SHA256SUMS) · [Roadmap](docs/ROADMAP.md) · [Build history](history/README.md)
+> **Fork notice:** This is a fork of [Shadow1363/MCVR](https://github.com/Shadow1363/MCVR) by [Light-eng123](https://github.com/Light-eng123). MCVR is a fork of [ProsperoCraft](https://github.com/mateo-cogeanu/ProsperoCraft). This fork adds an FPS mode and fixes Minecraft Java 1.21.11 startup on PS5. It has source changes only; the [upstream MCVR v1.1 download](https://github.com/Shadow1363/MCVR/releases/download/v1.1/PPSA73642.zip) does not include them.
+
+## New in this fork
+
+- **FPS mode** — Open **Settings → Present mode** on a flat screen and choose **Immediate** or **Mailbox** to let Minecraft render above the display refresh. **Auto** and **FIFO** are also available. Restart MCVR to apply. See [Performance](#performance) for details.
+- **Minecraft 1.21.11 support** — Fabric 1.21.11 now starts on PS5 firmware 14.10. The launcher lists 1.21.11 for **Vanilla** and **Fabric**; **Fabric MCVR** still uses 26.3. Previous builds could crash on the Mojang loading screen with `0xa0020328` (`SYSTEM_XO_VIOLATION`) in `alsoft-mixer`. This fork warms the AudioOut manager before the JVM starts, while memory is free. Build `01.000.012` loaded Fabric 1.21.11 recipes and advancements and stayed running. The title screen and sound were not viewed or heard in that test.
+- **Cross-platform build scripts** — The build and check scripts find JDK 25, Python 3, Clang and Vulkan headers on macOS, Linux and Windows (Git Bash). See [Build instructions](docs/BUILD.md).
+
+[Shader guide](#shaders-experimental) · [Roadmap](docs/ROADMAP.md) · [Build history](history/README.md)
 
 ## Start playing
 
@@ -127,6 +135,8 @@ Upload a shader pack ZIP under **Shaders** through the browser manager. Join you
 MCVR defaults to an 8 GB Java heap and 60 FPS with 120 Hz reprojection. In v1.1, open **VR Settings → PS VR2 & Sense → Display & Frame Gen** and choose **Native 90 Hz** or **Native 120 Hz**. Restart VR to apply. Both choices persist after successful initialization. Start with 1024 pixels per eye and **Reduce TV updates** on.
 
 Enable **FPS overlay** to see rendered, generated and submitted stereo frames per second. [Lossless 2x or 4x](lsfg/README.md) is an opt-in experiment that requires your own compatible Lossless.dll. See [FPS measurement](docs/COMPATIBILITY.md#reading-fps-in-vr).
+
+On a flat screen, uncap Minecraft framerates in **Settings → Present mode**. **Immediate** has the lowest input delay and may tear. **Mailbox** shows the newest finished frame at each refresh. Both let Minecraft render above the display refresh with VSync on or off. With VSync off in Minecraft, the F3 line shows `immediate` or `mailbox`; with VSync on it can still show `(fifo)`, because the launcher setting overrides the mode in the Vulkan swapchain. **Auto** keeps the game's choice: FIFO with VSync on, immediate with VSync off. Restart MCVR to apply. VideoOut still shows one frame per display refresh, so frames finished in between are dropped, not queued. The saved **Present mode** setting takes priority. When it is **Auto** or unset, you can set `MCVR_PRESENT_MODE` to `immediate`, `mailbox` or `fifo` in the environment. Immediate mode is verified on PS5 hardware. The buffer-recycling fix that lifts the 180 FPS cap (three frames per 59.94 Hz refresh) has host tests only and is not yet verified on PS5 hardware.
 
 In **Settings → Java memory**, 6 GB has been tested on the standard PS5 and 8 GB on PS5 Pro. New installations and saved 4, 9, 11 or 12 GB choices use 8 GB. Other saved choices persist. The rebuilt runtime adds an optional 10 GB heap with an 8 GB soft target. Test 92 confirmed a 10,240 MiB heap limit on console. How much memory you can use during play depends on rendering and other native allocations. Restart MCVR after changing the preset. An interrupted launcher startup falls back to 3 GB. The 7 GB preset and 120 Hz mode remain experimental.
 

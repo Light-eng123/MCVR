@@ -602,6 +602,7 @@ def main():
     shutil.copytree(ROOT/'client/ports/oshi665',java/'oshi665-source',dirs_exist_ok=True)
     source_sdl=java/'sdl-resolution-source';source_sdl.mkdir(exist_ok=True)
     shutil.copyfile(ROOT/'client/ports/mesa/0011-videoout-launcher-resolutions.patch',source_sdl/'0011-videoout-launcher-resolutions.patch')
+    shutil.copyfile(ROOT/'client/ports/mesa/0012-videoout-present-modes.patch',source_sdl/'0012-videoout-present-modes.patch')
     for name in ('SDL_ps5video.c','ps5_display_mode.h'):
         shutil.copyfile(ROOT/'client/ports/sdl'/name,source_sdl/name)
     shutil.copytree(ROOT / 'client/ports/lwjgl333', java / 'lwjgl333-source', dirs_exist_ok=True)

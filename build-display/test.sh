@@ -1,7 +1,10 @@
 #!/bin/bash
 set -eu
-export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home}
-export PATH="$JAVA_HOME/bin:/opt/homebrew/opt/llvm/bin:$PATH"
+cd "$(dirname "$0")/.."
+. support/host-env.sh
+mcvr_require java javac
+mcvr_require_python
+mcvr_require_compiler
 w=build-display
 j=$w/PPSA99874/assets/java25
 javac -d "$w/test" ProsperoCraft/tests/psvr2/LauncherTest.java -cp "$w/classes:$j/client-probe.jar:$j/client/jars/*"
@@ -9,19 +12,19 @@ java -ea -cp "$w/test:$w/classes:$j/client-probe.jar:$j/client/jars/*" LauncherT
 sh ProsperoCraft/tests/psvr2/run.sh
 PS5_SDK="$PWD/inputs/ps5-payload-sdk" sh ProsperoCraft/tests/psvr2/check-sdk.sh
 mod=$(echo VivecraftMod/build/libs/*fabric.jar)
-python3 support/test_shader_ui.py "$mod"
+$PY support/test_shader_ui.py "$mod"
 javac -cp "$mod" -d "$w/test" VivecraftMod/tests/psvr2/SenseHandTest.java
 java -ea -cp "$w/test:$mod" org.vivecraft.client_vr.provider.psvr2.SenseHandTest
 javac -cp "$mod" -d "$w/test" VivecraftMod/tests/psvr2/FrameStatsTest.java
 java -ea -cp "$w/test:$mod" org.vivecraft.client_vr.provider.psvr2.FrameStatsTest
-c++ -std=c++20 -Wall -Wextra -Werror ProsperoCraft/tests/psvr2/heap.cpp -o "$w/test/heap"
+"$CXX" -std=c++20 -Wall -Wextra -Werror ProsperoCraft/tests/psvr2/heap.cpp -o "$w/test/heap"
 javac -cp "$w/classes" -d "$w/test" ProsperoCraft/tests/psvr2/HeapTest.java
 java -ea -cp "$w/test:$w/classes" HeapTest "$PWD/$w/test/heap"
 cp26="$w/test:$w/classes:$j/client-probe.jar:$j/client/jars/*"
 javac -cp "$cp26" -d "$w/test" ProsperoCraft/tests/psvr2/{PresetTest,WorldTest,ModpackTest,ApprovedMenuTest,GuestAccountTest,HomeTileTest}.java
 java -ea -cp "$cp26" ModpackTest
 java -ea -cp "$cp26" ApprovedMenuTest
-python3 minigames/tools/validate.py "$w/test"
+$PY minigames/tools/validate.py "$w/test"
 java -ea -cp "$cp26" WorldTest
 java -ea -cp "$cp26" GuestAccountTest
 java -ea -cp "$cp26" HomeTileTest
@@ -29,5 +32,5 @@ java -ea -cp "$cp26" PresetTest
 if [ -f "$w/modcheck/loader.jar" ]; then
  java -ea -cp "$cp26" PresetTest "$w/modcheck" "$mod"
 fi
-c++ -std=c++20 ProsperoCraft/tests/psvr2/approved.cpp -o "$w/test/approved"
+"$CXX" -std=c++20 ProsperoCraft/tests/psvr2/approved.cpp -o "$w/test/approved"
 "$w/test/approved"

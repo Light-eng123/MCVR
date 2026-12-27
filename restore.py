@@ -42,6 +42,6 @@ for name, info in sources.items():
         if path.is_file():
             rel = path.relative_to(root / 'src' / name)
             data = path.read_bytes()
-            if hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest() != files[str(rel)]:
+            if hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest() != files[rel.as_posix()]:
                 raise SystemExit(f'Inconsistent source file {path}')
     print(name, tree, 'verified')

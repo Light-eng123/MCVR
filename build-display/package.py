@@ -2,12 +2,12 @@ from pathlib import Path
 from zipfile import ZipFile,ZipInfo, ZIP_DEFLATED
 from hashlib import sha256
 from io import BytesIO
-import json,shutil,subprocess
+import json,shutil,subprocess,sys
 w=Path('build-display')
 out=Path('PSVR2-test-113')
 out.mkdir(exist_ok=True)
 title='PPSA73642'
-version='01.000.004'
+version='01.000.012'
 app=w/title
 j=app/'assets/java25'
 candidate=out/(title+'.zip')
@@ -36,6 +36,8 @@ runtime_object=w/'zgc10/embedded-jvm.o'
 assert str(runtime_object) in (w/'psvr2.rsp').read_text()
 assert digest(runtime_object)==(w/'zgc10/verified.sha256').read_text().strip()
 assert '129-embedded-jvm.o' not in (w/'psvr2.rsp').read_text()
+assert 'lwjgl333-closures/closures_wx333.o' in (w/'psvr2.rsp').read_text()
+assert '117-embedded-lwjgl333.o' not in (w/'psvr2.rsp').read_text()
 assert b'PPSA99874' not in binary and b'Forest\0' not in binary
 for tag in [b'output.firstStereo',b'mirror.disable',b'output.hybridTV',b'PPSA73642',b'/support',b'Share a working mod',b'menu.right.connected',b'init.thread.create',b'tracker.initialize',b'psvr2.log',b'PS VR2 Sense controls',b'WRIST HOTBAR',b'flat.sense',b'video.scanout',b'frame.sense',b'early.request',b'tracker.initialize.enter',b'menu.left.open',b'/psvr2.log',b'PSVR2 T113',b'feedback.thread',b'headset.test',b'trigger.buzz.left',b'trigger.test.left',b'headset.level',b'MCVR',b'vulkan.foveation.extensions',b'output.eye',b'submit.fps.x10',b'PS VR2 support']:
  assert tag in binary,tag
@@ -44,7 +46,7 @@ classes={p.name:p.read_bytes() for p in (w/'classes').glob('*.class')}
 for name,data in classes.items():
  assert data[:8]==bytes.fromhex('cafebabe00000045')
  (j/'classes'/name).write_bytes(data)
-subprocess.run(['python3','minigames/tools/validate.py',str(w/'games')],check=True)
+subprocess.run([sys.executable,'minigames/tools/validate.py',str(w/'games')],check=True)
 games=json.loads((w/'games/minigames.json').read_text())
 resources={name:(w/'games'/name).read_bytes() for name in ['minigames.json']+[g['id']+'.zip' for g in games]}
 for game in games:
@@ -184,6 +186,8 @@ for name,path in art.items(): shutil.copyfile(path,app/'sce_sys'/name)
 param=app/'sce_sys/param.json'
 metadata=json.loads(ZipFile(base).read('PPSA99874/sce_sys/param.json'))
 metadata.update(attribute=0x62000000, attribute3=0x4080c40,titleId=title,conceptId=title[4:],contentId="IV9999-"+title+"_00-MCVRPSVR20000001",contentVersion=version)
+# Default flexible memory (native malloc pool) is 448 MB; the console accepts up to 1 GiB.
+metadata['kernel']={'flexibleMemorySize':1073741824}
 metadata['localizedParameters']['en-US']['titleName']='MCVR'
 param.write_text(json.dumps(metadata,indent=2)+'\n')
 # Preserve relative links in the packaged credits.
@@ -246,6 +250,7 @@ with ZipFile(candidate) as z,ZipFile(base) as original:
  expected=json.loads(original.read('PPSA99874/sce_sys/param.json'))
  expected['localizedParameters']['en-US']['titleName']='MCVR'
  expected.update(attribute=0x62000000, attribute3=0x4080c40,titleId=title,conceptId=title[4:],contentId="IV9999-"+title+"_00-MCVRPSVR20000001",contentVersion=version)
+ expected['kernel']={'flexibleMemorySize':1073741824}
  assert installed==expected
  assert b'-Xmx4096m' not in binary and b'-Dmcvr.heap=4' not in binary
  for gb in (9,11,12):

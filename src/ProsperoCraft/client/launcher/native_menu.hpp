@@ -563,6 +563,7 @@ inline void compose_content(Canvas& c) noexcept {
    {"Storage","See what uses space and clean unused downloads.","Manage"},
    {"Java memory",fields[86].data(),fields[85].data()},
    {"Lossless Scaling","lossless/Lossless.dll  -  Press X to refresh",fields[87].data()},
+   {"Present mode",fields[89].data(),fields[88].data()},
   };
   constexpr int count=sizeof(rows)/sizeof(rows[0]);
   const int first=std::clamp(number(84),0,count-settings_rows_visible);
@@ -587,7 +588,7 @@ inline void compose_content(Canvas& c) noexcept {
 #else
    c.rounded(settings_x,y+slide,settings_width,settings_row_height,18,ink(active?0x1e3c30:0x142b24));
 #endif
-   constexpr int symbols[]={30,43,45,47,44,39,46,32,36,38,35,41};
+   constexpr int symbols[]={30,43,45,47,44,39,46,32,36,38,35,41,34};
    static_assert(sizeof(symbols)/sizeof(symbols[0])==count);
    menu_symbol(c,settings_x+28,y+30+slide,symbols[i],active?0xc7f4cf:0x98b4a3);
    label(c,settings_x+82,y+12+slide,setting.name,32);

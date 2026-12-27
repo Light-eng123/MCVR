@@ -1,3 +1,13 @@
+This repository is a fork of MCVR by Light-eng123:
+https://github.com/Light-eng123/MCVR
+MCVR is an independent fork of ProsperoCraft by Shadow1363:
+https://github.com/Shadow1363/MCVR
+Modifications in this fork through 2026-12-27 add an FPS mode (flat-screen
+Present mode), a pre-JVM AudioOut warm-up that fixes Minecraft Java 1.21.11
+startup on PS5 firmware 14.10, and cross-platform host build helpers. These
+modifications are licensed under GPL-3.0-or-later. All upstream notices and
+credits below are retained.
+
 MCVR is a modified version of ProsperoCraft by Shadow1363.
 Modifications through 2026-12-17 include native PS VR2 output, Sense controls,
 Vivecraft integration, MCVR artwork, separate storage and local reporting.

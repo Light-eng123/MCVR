@@ -1,12 +1,23 @@
 #!/bin/bash
 set -eu
-export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home}
-export PATH=/opt/homebrew/opt/llvm/bin:$PATH
+cd "$(dirname "$0")/.."
+. support/host-env.sh
+mcvr_require java javac clang clang++
+mcvr_require_python
+jni_os=linux
+case "$(uname -s)" in
+ Darwin) jni_os=darwin ;;
+ MINGW*|MSYS*|CYGWIN*) jni_os=win32 ;;
+esac
+if [ -z "${VK_INCLUDE:-}" ]; then
+ echo "Missing Vulkan headers. Set VK_INCLUDE to the directory containing vulkan/vulkan.h." >&2
+ exit 1
+fi
 rt=ps5-java25-homebrew/Development
 sdk=inputs/ps5-payload-sdk
 xr=Ghost-VR/pc/ps5xr/runtime/src
 w=build-display
-python3 support/embed.py
+$PY support/embed.py
 bash lsfg/build.sh
 java=$w/PPSA99874/assets/java25
 jdk=$rt/.tools/java25/openjdk
@@ -16,7 +27,7 @@ if [ ! -f "$jdk/src/hotspot/share/runtime/ps5StartupTrace.hpp" ]; then
   git apply --directory="$jdk" --include="*/ps5StartupTrace.hpp" - < "$patch"
  done
 fi
-PYTHONPATH=ProsperoCraft/tools python3 - <<'PY'
+PYTHONPATH=ProsperoCraft/tools $PY - <<'PY'
 from build_launcher_toolkit import dispatch
 from pathlib import Path
 from zipfile import ZipFile
@@ -33,10 +44,11 @@ for f in "$xr/psvr2.c" Ghost-VR/core/gvr_stats.c ProsperoCraft/client/psvr2/log.
 done
 clang++ "${flags[@]}" -std=c++20 -Wall -Wextra -Werror -fno-exceptions -fno-rtti \
  -DMCVR_LSFG=1 -DPROSPERO_{PSVR2,ZGC_SINGLE_OLD_WORKER,LARGE_MOD_HEAP,EXTENDED_NATIVE_DIRECT,MOD_MEMORY_PRESSURE,ZINK_PIPELINE_SHADERS,ZINK_SYNC_COMPILE,PERSISTENT_SHADER_CACHE,HOST_BETA,WORLD2612_OBSERVER,CHUNK_WORKERS_5}=1 \
- -DPROSPERO_LWJGL333_CLOSURE_RESERVE=512 '-DPROSPERO_APP_VERSION="01.000.004"' \
+ -DPROSPERO_LWJGL333_CLOSURE_RESERVE=512 '-DPROSPERO_APP_VERSION="01.000.006"' \
  -I"$rt"/{native/renderer,build/native,src,native,java25/probe,java25/platform} -I"$w" \
- -IProsperoCraft/client/native -IProsperoCraft/client/launcher/toolkit/src \
- -I"${VK_INCLUDE:-$HOME/Downloads/longshot_oberon/deps/cpm/vulkanheaders/v1.4.345/include}" \
- -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" \
+ -IProsperoCraft/client/native -IProsperoCraft/client/launcher/toolkit/src -IProsperoCraft/client/launcher/toolkit/src/ui \
+ -I"$VK_INCLUDE" \
+ -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/$jni_os" \
  -c ProsperoCraft/client/save_headroom/bootstrap.cpp -o "$w/main-vr.o"
-"$JAVA_HOME/bin/javac" --release 25 -cp "$java/ports/lwjgl-3.4.3-ps5-modules.jar:$java/ports/lwjgl-3.4.3-ps5-platform.jar:$java/ports/lwjgl-glfw-3.4.1-ps5-callback343.jar:$java/ports/lwjgl-tinyfd-3.4.1.jar:$java/client/jars/*:$java/client-probe.jar" -d "$w/classes" ProsperoCraft/client/startup/ClientStartup25.java ProsperoCraft/client/launcher/java/{ProsperoLauncher,ProsperoTile,ProsperoWorlds,ProsperoPacks,ProsperoGuestAccounts,ProsperoAccountStore,ProsperoModrinth,ProsperoModpack,ProsperoDependencies,ProsperoHeap,ProsperoVR,ProsperoTheme,ProsperoLibrary,ProsperoWeb,ProsperoWebPage,ProsperoStorageRoot}.java
+$PY build-display/build_lwjgl333_closures.py
+"$JAVA_HOME/bin/javac" --release 25 -cp "$java/ports/lwjgl-3.4.3-ps5-modules.jar:$java/ports/lwjgl-3.4.3-ps5-platform.jar:$java/ports/lwjgl-glfw-3.4.1-ps5-callback343.jar:$java/ports/lwjgl-tinyfd-3.4.1.jar:$java/client/jars/*:$java/client-probe.jar" -d "$w/classes" ProsperoCraft/client/startup/ClientStartup25.java ProsperoCraft/client/launcher/java/{ProsperoLauncher,ProsperoTile,ProsperoWorlds,ProsperoPacks,ProsperoGuestAccounts,ProsperoAccountStore,ProsperoModrinth,ProsperoModpack,ProsperoDependencies,ProsperoHeap,ProsperoPresent,ProsperoVR,ProsperoTheme,ProsperoLibrary,ProsperoWeb,ProsperoWebPage,ProsperoStorageRoot}.java
