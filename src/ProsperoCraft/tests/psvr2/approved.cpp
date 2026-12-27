@@ -23,6 +23,22 @@ int main(){
   assert(content_hit(1650,380,0,local,grid,true,preset).kind==-1);
  }
  assert(content_hit(1200,275,0,false,false,false,true).target==16);
- assert(content_hit(1600,275,0,false,false,false,true).target==17);
+ assert(content_hit(1350,275,0,false,false,0,true).target==17);
+ assert(content_hit(1600,275,0,false,false,false,true).target==content_upload);
+ assert(content_hit(300,275,0,false,false,false,false).target==0);
+ assert(content_hit(800,275,0,false,false,false,false).target==1);
+ assert(content_hit(1100,275,0,false,false,false,false).target==3);
+ assert(content_hit(1300,275,0,false,false,false,false).target==17);
+ assert(content_hit(1600,275,0,false,false,false,false).target==content_upload);
  assert(content_hit(1650,380,1,true,false,false,false).target==20);
+ for(auto t:installed_toolbar){
+  for(int x:{t.x,t.x+t.width-1})assert(content_hit(x,275,4,true,false,false,false).target==t.row);
+  assert(content_hit(t.x+t.width,275,4,true,false,false,false).kind==-1);
+ }
+ assert(content_hit(900,275,4,true,false,false,false).target==2);
+ assert(content_hit(1300,275,4,true,false,false,false).target==content_upload);
+ assert(content_hit(1700,275,4,true,false,false,false).target==3);
+ assert(content_hit(1650,205,4,true,false,true,false).target==content_upload);
+ assert(content_hit(1459,205,4,true,false,true,false).kind==-1);
+ assert(content_hit(1840,205,4,true,false,true,false).kind==-1);
 }

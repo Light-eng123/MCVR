@@ -381,11 +381,14 @@ function renderWorld(world,base){
  }
  row.append(title,info,actions);$('list').append(row);
 }
-async function loadPage(){try{snapshot=await api('/api');theme(snapshot.theme);$('pair').hidden=true;$('manager').hidden=false;if(!focusHandled&&snapshot.worldFocus){
+async function loadPage(){try{snapshot=await api('/api');theme(snapshot.theme);$('pair').hidden=true;$('manager').hidden=false;if(!focusHandled&&(snapshot.worldFocus||snapshot.contentFocus)){
  focusHandled=true;
  const path='/instance/'+snapshot.worldInstance;
  if(location.pathname==='/')history.replaceState(null,'',path);
- if(location.pathname===path){selectedKind='worlds';focusPack=snapshot.worldFocus}
+ if(location.pathname===path){
+  if(snapshot.worldFocus){selectedKind='worlds';focusPack=snapshot.worldFocus}
+  else if(snapshot.contentFocus==='mods'||snapshot.contentFocus==='resources'||snapshot.contentFocus==='shaders')selectedKind=snapshot.contentFocus;
+ }
 }
 listGeneration++;$('list').replaceChildren();instance=location.pathname.startsWith('/instance/')?location.pathname.split('/')[2]:'';$('instances').replaceChildren();$('detail').hidden=!instance;$('home-heading').hidden=!!instance;
 if(!instance){for(let i of snapshot.instances){let card=document.createElement('a');card.className='instance-card';card.href='/instance/'+i.id;let icon=document.createElement('img');icon.src=iconUrl(i);icon.alt='';let name=document.createElement('strong');name.textContent=i.name;let meta=document.createElement('small');meta.textContent=i.version+' · '+(i.profile||(i.loader==='fabric'?'Fabric':'Vanilla'));let arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');card.append(icon,name,meta,arrow);$('instances').append(card)}if(!snapshot.instances.length)$('instances').textContent='No instances yet. Create one in the launcher.'}

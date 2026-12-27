@@ -973,21 +973,35 @@ public final class ProsperoLauncher {
    }else if(keyboardReturn==5)library.rename(detail,keyboard);else{draftName=ProsperoLibrary.clean(keyboard);customName=true;}page=keyboardReturn;}
   if((buttons&0x2000)!=0){keyboard=originalText;page=keyboardReturn;}
  }
- private boolean webFromWorlds;
- private void openWeb()throws Exception {openWeb("");}
- private void openWeb(String focus)throws Exception {
-  webFromWorlds=!focus.isEmpty();
+ private int webReturnPage=5,webReturnRow=8;
+ private void openWeb()throws Exception {openWeb("","",5,8);}
+ private void openWeb(String worldFocus)throws Exception {openWeb(worldFocus,"",19,9);}
+ private void openContentWeb(ProsperoModrinth.Kind kind)throws Exception {
+  String focus=kind==ProsperoModrinth.Kind.MOD?"mods":kind==ProsperoModrinth.Kind.SHADER?"shaders":"resources";
+  openWeb("",focus,12,kind==ProsperoModrinth.Kind.MOD?activeModTab():0);
+ }
+ private void openWeb(String worldFocus,String contentFocus,int returnPage,int returnRow)throws Exception {
+  webReturnPage=returnPage;webReturnRow=returnRow;
   if(busy||webMutating)throw new java.io.IOException("Wait for the current operation before opening local management");
   stopWeb();page=15;webAddress=0;webError="Starting";
   try{final String selectedInstance=detail.id;web=new ProsperoWeb(library,new ProsperoWeb.Owner(){
    public String selectedInstance(){return selectedInstance;}
-   public Object snapshot(){synchronized(ProsperoLauncher.this){return Map.of("worldFocus",focus,"worldInstance",selectedInstance,"instances",library.instances().stream().map(i->Map.of("id",i.id,"name",i.name,"version",i.version,"loader",i.loader,"profile",i.loaderLabel(),"icon",i.icon,"customIcon",!library.artwork(i).isEmpty())).toList(),"theme",ProsperoTheme.web(library.settings().theme));}}
+   public Object snapshot(){synchronized(ProsperoLauncher.this){return Map.of("worldFocus",worldFocus,"contentFocus",contentFocus,"worldInstance",selectedInstance,"instances",library.instances().stream().map(i->Map.of("id",i.id,"name",i.name,"version",i.version,"loader",i.loader,"profile",i.loaderLabel(),"icon",i.icon,"customIcon",!library.artwork(i).isEmpty())).toList(),"theme",ProsperoTheme.web(library.settings().theme));}}
    public void begin()throws Exception{synchronized(ProsperoLauncher.this){if(page!=15||busy||launch||webMutating)throw new ProsperoWeb.Refused(409,"Instance content is locked by the launcher or game");webMutating=true;cached=null;}}
    public void end(boolean changed){synchronized(ProsperoLauncher.this){webMutating=false;if(changed){localContent=List.of();message="Changes saved in the browser.";}cached=null;}}
   },Integer.getInteger("ps5.launcher.web.port",8092));}catch(java.io.IOException unavailable){webError="Unavailable: port binding failed. Close and reopen to retry.";}
   cached=null;
  }
  private void stopWeb(){if(web!=null){web.close();web=null;}cached=null;}
+ private void closeWeb()throws Exception{
+  stopWeb();
+  if(webReturnPage==19){page=5;row=9;worldTask(null,null);return;}
+  page=webReturnPage;row=webReturnRow;
+  if(page==12&&detail!=null){
+   if(contentInstalled)browse(contentOffset,row);
+   else try{localContent=displayMods(detail,contentKind);}catch(Exception unavailable){localContent=List.of();}
+  }
+ }
  synchronized String[] tick(int buttons){
   int desktopTag=buttons>>>28;
   boolean action=desktopTag==0?(buttons&0xf008)!=0:
@@ -1271,7 +1285,7 @@ public final class ProsperoLauncher {
   }
   contentOffset=offset;row=focus;
  }
- private static final int SHADOW_BUTTON=16,INSTALLED_BUTTON=17;
+ private static final int SHADOW_BUTTON=16,INSTALLED_BUTTON=17,UPLOAD_BUTTON=33;
  private boolean hasApproved(){
   return contentKind==ProsperoModrinth.Kind.MOD&&detail!=null&&"fabric".equals(detail.loader)&&ProsperoLibrary.VR_VERSION.equals(detail.version);
  }
@@ -1540,6 +1554,12 @@ public final class ProsperoLauncher {
   });
  }
  private void modInput(int b)throws Exception{
+  if(row==UPLOAD_BUTTON){
+   if((b&0x80)!=0)row=PACK_TAB;
+   else if((b&0x40)!=0)row=0;
+   else if((b&0x4000)!=0)openContentWeb(ProsperoModrinth.Kind.MOD);
+   return;
+  }
   if((b&0x300)!=0){
    int index=contentOffset+(row>=4&&row<16?row-4:0)+((b&0x200)!=0?capacity():-capacity());
    if(contentTotal>0){if(contentInstalled)moveInstalled(index,false);else moveSearch(index);}
@@ -1548,7 +1568,7 @@ public final class ProsperoLauncher {
   if(MOD_TABS.contains(row)){
    int index=MOD_TABS.indexOf(row);
    if((b&0x80)!=0)row=MOD_TABS.get(Math.max(0,index-1));
-   else if((b&0x20)!=0)row=MOD_TABS.get(Math.min(MOD_TABS.size()-1,index+1));
+   else if((b&0x20)!=0)row=index+1<MOD_TABS.size()?MOD_TABS.get(index+1):UPLOAD_BUTTON;
    else if((b&0x40)!=0)row=0;
    else if((b&0x4000)!=0)openModTab(row);
    return;
@@ -1627,9 +1647,11 @@ public final class ProsperoLauncher {
    return;
   }
   if(row<4||row>=16){
-   if((b&0x80)!=0)row=switch(row){case 1->0;case 3->1;case SHADOW_BUTTON->3;case INSTALLED_BUTTON->shader?SHADOW_BUTTON:3;default->0;};
-   if((b&0x20)!=0)row=switch(row){case 0->1;case 1->3;case 3->shader?SHADOW_BUTTON:INSTALLED_BUTTON;default->INSTALLED_BUTTON;};
-   if((b&0x40)!=0&&contentRows()>0){row=4;return;}
+   List<Integer> tools=shader?List.of(0,1,3,SHADOW_BUTTON,INSTALLED_BUTTON,UPLOAD_BUTTON):List.of(0,1,3,INSTALLED_BUTTON,UPLOAD_BUTTON);
+   int index=tools.indexOf(row);if(index<0){row=0;return;}
+   if((b&0x80)!=0)row=tools.get(Math.max(0,index-1));
+   else if((b&0x20)!=0)row=tools.get(Math.min(tools.size()-1,index+1));
+   else if((b&0x40)!=0&&contentRows()>0){row=4;return;}
    if((b&0x4000)==0)return;
    if(row==0){stopThumbnails();beginName(12);return;}
    if(row==1){downloadQueue();return;}
@@ -1642,6 +1664,7 @@ public final class ProsperoLauncher {
    }
    if(row==SHADOW_BUTTON&&shader){shadowScale=ProsperoShaderSettings.toggle(library.game(detail));message="Shadow map scale "+shadowScale+"% next launch.";return;}
    if(row==INSTALLED_BUTTON)showInstalled();
+   if(row==UPLOAD_BUTTON)openContentWeb(contentKind);
    return;
   }
   int slot=row-4,index=contentOffset+slot,cols=columns();
@@ -1689,16 +1712,33 @@ public final class ProsperoLauncher {
   if(index>=contentOffset+capacity())contentOffset=index/col*col+col-capacity();
   row=(remove?20:4)+index-contentOffset;
  }
- private boolean installedInput(int b){
+ private boolean installedInput(int b)throws Exception{
   int cols=columns(),base=row>=20?20:4,slot=row-base;
   if((b&0x300)!=0){
    if(contentTotal>0)moveInstalled(contentOffset+Math.max(0,slot)+((b&0x200)!=0?capacity():-capacity()),false);
    return true;
   }
-  if(row<4||row>=16&&row<20){
+  if(row<4||row==UPLOAD_BUTTON||row>=16&&row<20){
    boolean mods=contentKind==ProsperoModrinth.Kind.MOD;
-   if((b&0x80)!=0)row=!mods&&row==2?0:Math.max(0,row-1);
-   if((b&0x20)!=0)row=!mods&&row==0?2:Math.min(3,row+1);
+   if(!mods){
+    List<Integer> tools=List.of(0,2,UPLOAD_BUTTON,3);
+    int index=tools.indexOf(row);if(index<0){row=0;return true;}
+    if((b&0x80)!=0)row=tools.get(Math.max(0,index-1));
+    else if((b&0x20)!=0)row=tools.get(Math.min(tools.size()-1,index+1));
+    else if((b&0x40)!=0&&contentRows()>0){row=4;return true;}
+    if((b&0x4000)!=0){
+     if(row==0)beginName(12);
+     if(row==2){installedGrid=!installedGrid;filterInstalled(contentOffset);}
+     if(row==UPLOAD_BUTTON)openContentWeb(contentKind);
+     if(row==3){
+      installedStart=contentOffset;contentInstalled=false;contentOffset=browseStart/columns()*columns();
+      hitStart=0;contentHits=List.of();contentTotal=0;row=INSTALLED_BUTTON;browse();
+     }
+    }
+    return true;
+   }
+   if((b&0x80)!=0)row=Math.max(0,row-1);
+   if((b&0x20)!=0)row=Math.min(3,row+1);
    if((b&0x40)!=0&&contentRows()>0){row=4;return true;}
    if((b&0x4000)!=0){
     if(row==0)beginName(12);
@@ -1790,7 +1830,7 @@ public final class ProsperoLauncher {
    else if(kind==4&&page==6&&target<5){if(physicalEditing&&target<3)return state();if(!physicalEditing)key=40+target;if(click){int[] actions={0x1000,0x200,0x100,0x2000,0x8000};return tickModel(actions[target]);}}
    else if(kind==4&&click){if(page==6&&physicalEditing&&target<3)return state();int[] actions={0x1000,0x200,0x100,0x2000,0x8000,0x80,0x20,0x8000,0x1000};if(target<actions.length)return tickModel(actions[target]);}
    else if(kind==5&&page==0){if(click)cardPage(target==0?-1:1);}
-   else if(kind==3&&(page==10?target<choices().size():page==13?target<23:page==2?target<SETTINGS_ROWS:page==STORAGE_PAGE?target<2:target<32||(page==12&&contentKind==ProsperoModrinth.Kind.MOD&&target==PACK_TAB))){row=target;top=false;if(click)return tickModel(0x4000);}
+   else if(kind==3&&(page==10?target<choices().size():page==13?target<23:page==2?target<SETTINGS_ROWS:page==STORAGE_PAGE?target<2:target<32||(page==12&&(target==UPLOAD_BUTTON||(contentKind==ProsperoModrinth.Kind.MOD&&target==PACK_TAB))))){row=target;top=false;if(click)return tickModel(0x4000);}
   }else if(tag==2){int key=command&255;
    if(key==1)return tickModel(page==6?0x8000:0x4000);
    if(key==2&&page==6){if(!keyboard.isEmpty())keyboard=keyboard.substring(0,keyboard.offsetByCodePoints(keyboard.length(),-1));}
@@ -1825,7 +1865,7 @@ public final class ProsperoLauncher {
     return state();
    }
    if(page==15){
-    if((buttons&0x2000)!=0){stopWeb();page=5;row=8;if(webFromWorlds){webFromWorlds=false;row=9;worldTask(null,null);}}
+    if((buttons&0x2000)!=0)closeWeb();
     else if(!webMutating&&web!=null){var status=web.status();if(!status.addresses().isEmpty()&&(buttons&0xa0)!=0)webAddress=Math.floorMod(webAddress+((buttons&0x20)!=0?1:-1),status.addresses().size());}
     if(buttons!=0)cached=null;return state();
    }
@@ -1984,7 +2024,7 @@ public final class ProsperoLauncher {
   if(page==12&&detail!=null&&contentKind==ProsperoModrinth.Kind.MOD){
    f[124]=installedFilter==0?"All mods":installedFilter==1?"Enabled":"Disabled";
    f[95]=offersPreset()?(confirmPreset?"Confirm preset":detail.couch?"Apply shader preset":"Apply VR preset"):"";
-   f[107]=detail.loaderLabel()+"   "+detail.version+"   /   "+detail.name;
+   f[107]=detail.version;
    f[7]="X  Select / Details     TRIANGLE  Versions     L2 / R2  Jump     CIRCLE  Back";
    if(!contentInstalled&&contentQuery.isEmpty())f[92]=approvedView?"Search approved":"Search Modrinth";
    if(packBrowse){
@@ -1998,7 +2038,7 @@ public final class ProsperoLauncher {
   }
   if(page==7){f[102]=Welcome.qr;f[108]=Welcome.invite.substring(8);}
   if(page==15){
-   f[7]="CIRCLE  Close browser management";f[107]=web==null?webError:web.status().state();f[108]="";f[109]="";f[110]="";
+   f[7]="CIRCLE  Close browser uploads";f[107]=web==null?webError:web.status().state();f[108]="";f[109]="";f[110]="";
    if(web!=null){var status=web.status();if(!status.addresses().isEmpty()&&status.state().equals("Ready")){
     webAddress=Math.floorMod(webAddress,status.addresses().size());String address="http://"+status.addresses().get(webAddress)+":"+status.port()+"/i";
     f[108]=address;f[109]=web.pairing();f[110]=(webAddress+1)+" / "+status.addresses().size();

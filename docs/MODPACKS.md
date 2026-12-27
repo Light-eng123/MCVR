@@ -11,7 +11,7 @@ Use a Fabric or Fabric MCVR instance as a template. Its Minecraft version and co
 
 ## From a browser
 
-1. Open **Browser / reports** on the PS5 and pair the browser.
+1. Open **Instance Settings → Browser uploads** on the PS5 and pair the browser.
 2. Choose a Fabric instance matching the pack’s Minecraft version.
 3. Expand **Import a Modrinth modpack**, choose a trusted `.mrpack` and select **Create new instance**.
 4. Leave the manager open while the console downloads the files. The browser opens the new instance on success.

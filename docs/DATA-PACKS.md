@@ -43,7 +43,7 @@ Open **Worlds** in the instance settings.
 
 ### Host Lava Rises on Minecraft Java 26.3
 
-1. Open **Instance Settings → Browser uploads / Reports**, pair and choose **Worlds**. You can also press **Triangle** in the launcher’s Worlds screen. The shortcut goes directly to the highlighted save’s data packs. Press **Done** to see minigames.
+1. Open **Instance Settings → Browser uploads**, pair and choose **Worlds**. You can also press **Triangle** in the launcher’s Worlds screen. The shortcut goes directly to the highlighted save’s data packs. Press **Done** to see minigames.
 2. Under **Lava Rises**, leave **New random world** selected or choose a map to copy. Use **Create world**. A new save named Lava Rises appears. Repeat for a fresh round.
 3. Close management and open the new world in Singleplayer. Join with the usual couch controllers or open to LAN for other devices. Creating the world does not start an online server.
 4. Wait for friends in the setup phase. Use `/trigger setup` for options. In Couch Co-op, **P1 holds D-pad Right for 0.6 seconds** while playing in the lobby. Release once the countdown appears. All local views show **3 → 2 → 1**. P1 can press **Circle** during the countdown to cancel without dropping an item. Options still pauses and D-pad Up still switches perspective. The command equivalent is `/trigger setup set 20`. The pack normally requires at least two players. Anyone in the lobby can use the trigger. Agree on a starter before playing.

@@ -5,14 +5,15 @@
   <p><a href="#new-in-this-fork">New in this fork</a> · <a href="#hybrid-vr-and-tv">Hybrid</a> · <a href="#four-player-split-screen">TV co-op</a> · <a href="#ps-vr2-gameplay">VR gameplay</a> · <a href="#first-launch">First launch</a> · <a href="#controls">Controls</a> · <a href="docs/COMPATIBILITY.md">Mods</a> · <a href="SUPPORT.md">Report a bug</a> · <a href="docs/BUILD.md">Build</a></p>
 </div>
 
-> **Fork notice:** This is a fork of [Shadow1363/MCVR](https://github.com/Shadow1363/MCVR) by [Light-eng123](https://github.com/Light-eng123). MCVR is a fork of [ProsperoCraft](https://github.com/mateo-cogeanu/ProsperoCraft). This fork adds an FPS mode, fixes Minecraft Java 1.21.11 startup on PS5, and allows IPv6 networking. The [upstream MCVR v1.1 download](https://github.com/Shadow1363/MCVR/releases/download/v1.1/PPSA73642.zip) does not include these changes.
+> **Fork notice:** This is a fork of [Shadow1363/MCVR](https://github.com/Shadow1363/MCVR) by [Light-eng123](https://github.com/Light-eng123). MCVR is a fork of [ProsperoCraft](https://github.com/mateo-cogeanu/ProsperoCraft). This fork adds an FPS mode, fixes Minecraft Java 1.21.11 startup on PS5, allows IPv6 networking, and adds direct **Browser uploads** shortcuts in Mods, Shaders and Resource packs. The [upstream MCVR v1.1 download](https://github.com/Shadow1363/MCVR/releases/download/v1.1/PPSA73642.zip) does not include these changes.
 
-**[Prebuilt fork build 01.000.013 · Download PPSA73642.zip](https://github.com/Light-eng123/MCVR/releases/download/v1.1-fps.2/PPSA73642.zip)** · [SHA-256](https://github.com/Light-eng123/MCVR/releases/download/v1.1-fps.2/SHA256SUMS) · [Source](https://github.com/Light-eng123/MCVR/tree/v1.1-fps.2)
+**[Prebuilt fork build 01.000.014 · Download PPSA73642.zip](https://github.com/Light-eng123/MCVR/releases/download/v1.1-fps.3/PPSA73642.zip)** · [SHA-256](https://github.com/Light-eng123/MCVR/releases/download/v1.1-fps.3/SHA256SUMS) · [Source](https://github.com/Light-eng123/MCVR/tree/v1.1-fps.3)
 
-Build `01.000.013` adds the FPS cap fix and IPv6 support. It passed host build and policy checks, but it is not yet tested on a PS5.
+Build `01.000.014` adds **Browser uploads** buttons to Mods, Shaders and Resource packs. It passed host build and policy checks, but it is not yet tested on a PS5.
 
 ## New in this fork
 
+- **Upload your own mods and packs** — Open **Instance Settings → Mods**, **Shaders** or **Resource packs**, then choose **Browser uploads**. You can also open **Instance Settings → Browser uploads**. Scan the QR code or open the address on a phone or computer and enter the pairing code. The browser opens on the category for that screen: **Mods**, **Shaders** or **Resource packs**. You can change the category before you upload. See [Custom mods, packs and shaders](#custom-mods-packs-and-shaders).
 - **FPS mode** — Open **Settings → Present mode** on a flat screen and choose **Immediate** or **Mailbox** to let Minecraft render above the display refresh. The first launch in either mode sets that instance to **Max FPS 260** (Minecraft's unlimited value) and **VSync off**, and backs up `options.txt`. Later in-game changes stay. **Auto** and **FIFO** leave video options unchanged. Restart MCVR to apply. VR instances are not changed. See [Performance](#performance) for details.
 - **IPv6 and IPv4 networking** — The launcher no longer forces IPv4-only sockets, so servers with IPv6 addresses can connect. Minecraft ping still depends on your network and the server location. See [Performance](#performance).
 - **Minecraft 1.21.11 support** — Fabric 1.21.11 now starts on PS5 firmware 14.10. The launcher lists 1.21.11 for **Vanilla** and **Fabric**; **Fabric MCVR** still uses 26.3. Previous builds could crash on the Mojang loading screen with `0xa0020328` (`SYSTEM_XO_VIOLATION`) in `alsoft-mixer`. This fork warms the AudioOut manager before the JVM starts, while memory is free. Build `01.000.012` loaded Fabric 1.21.11 recipes and advancements and stayed running. The title screen and sound were not viewed or heard in that test.
@@ -40,6 +41,15 @@ To keep future LAN games local, select **Accounts → playit.gg → Stop public 
 
 Press **Square** on the instance screen to cycle through **TV**, **VR + TV** and **PS VR2**. New instances start in TV mode. Existing instances keep their saves and selected modes. Manage Couchcraft and Vivecraft under **Mods → Installed**. Removing a bundled mod affects only that instance. Restore it from **Mods → Approved**.
 
+## Custom mods, packs and shaders
+
+1. Open **Instance Settings → Mods**, **Shaders** or **Resource packs** and choose **Browser uploads**. **Instance Settings → Browser uploads** opens the same screen.
+2. Scan the QR code or open the browser address on a phone or computer on the same network. Enter the pairing code shown on the PS5.
+3. Choose **Mods** (Fabric instances only), **Resource packs** or **Shaders** in the browser. Select or drop your files and press **Upload files**.
+4. Close the browser screen on the PS5. Open **Installed** (Mods) or **Browse → Installed** to check your files.
+
+Mods must be `.jar` files with a `fabric.mod.json` file inside. Resource packs and shaders must be `.zip` files. Uploading a file does not enable it or confirm that it works on PS5. Existing filenames are not replaced; remove the old file first.
+
 ## Modpacks
 
 Open **Mods → Modpacks** on a Fabric instance, select a trusted Modrinth pack and press X again to confirm. You can also import a `.mrpack` through the paired browser. Each install creates a new instance. [Compatibility and limits](docs/MODPACKS.md)
@@ -62,7 +72,7 @@ Open **Mods → Modpacks** on a Fabric instance, select a trusted Modrinth pack 
 
 ## Also in v0.8.4
 
-- Open **Browser uploads / Reports**, pair your device and select an instance → **Worlds**. Download a world as a ZIP or upload a Java save to another instance. Cross-instance transfer was tested on PS5.
+- Open **Browser uploads**, pair your device and select an instance → **Worlds**. Download a world as a ZIP or upload a Java save to another instance. Cross-instance transfer was tested on PS5.
 - Keep `level.dat` at the ZIP root or inside one folder. Imports and restored backups create independent saves. Check Minecraft versions and required mods before opening a copy.
 - Rename, duplicate and back up worlds from the browser. Navigation keeps the pairing form hidden while your session is valid.
 
@@ -177,7 +187,7 @@ The feedback sliders start at zero. Adaptive trigger and motor behavior vary by 
 
 ## Help improve MCVR
 
-Open **Browser uploads / Reports** on an instance and scan the QR code. Choose **Report a bug or share a working mod**. Review a local log excerpt, save a text report or open a GitHub draft. [Reporting and privacy](SUPPORT.md)
+Open **Browser uploads** on an instance and scan the QR code. Choose **Report a bug or share a working mod**. Review a local log excerpt, save a text report or open a GitHub draft. [Reporting and privacy](SUPPORT.md)
 
 ## Source and credits
 

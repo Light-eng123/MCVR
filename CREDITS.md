@@ -1,6 +1,6 @@
 # MCVR fork credits
 
-This repository is a fork of MCVR by Light-eng123. Changes through 2026-12-27 add the flat-screen FPS mode (Present mode), a one-time Max FPS/VSync unlock so Immediate and Mailbox modes can exceed Minecraft's 120 FPS default, dual-stack IPv6/IPv4 networking, a pre-JVM AudioOut warm-up for Minecraft Java 1.21.11 startup on PS5, and cross-platform host build helpers.
+This repository is a fork of MCVR by Light-eng123. Changes through 2026-12-27 add the flat-screen FPS mode (Present mode), a one-time Max FPS/VSync unlock so Immediate and Mailbox modes can exceed Minecraft's 120 FPS default, dual-stack IPv6/IPv4 networking, a pre-JVM AudioOut warm-up for Minecraft Java 1.21.11 startup on PS5, direct **Browser uploads** shortcuts in the Mods, Shaders and Resource packs screens, and cross-platform host build helpers.
 
 MCVR is an independent fork of ProsperoCraft by Shadow1363. Changes through 2026-12-17 include native stereo output, the PS VR2 Vivecraft provider, Sense controls, launcher profiles, artwork, separate storage and local reports. The [source manifest](sources.json) identifies the upstream revisions. See [NOTICE](NOTICE) and the [GPL](LICENSE) for the fork. Each component retains its own license and exceptions.
 

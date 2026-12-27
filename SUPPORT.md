@@ -1,6 +1,6 @@
 # Reports and diagnostics
 
-From the instance screen, open **Browser uploads / Reports**. Scan the QR code on a phone on the same trusted network, then tap **Report a bug or share a working mod**. The reports link is available before upload pairing. Keep MCVR open. During gameplay you can also visit `http://<PS5-IP>:8765/support` directly.
+From the instance screen, open **Browser uploads**. Scan the QR code on a phone on the same trusted network, then tap **Report a bug or share a working mod**. The reports link is available before upload pairing. Keep MCVR open. During gameplay you can also visit `http://<PS5-IP>:8765/support` directly.
 
 ### Report a bug
 

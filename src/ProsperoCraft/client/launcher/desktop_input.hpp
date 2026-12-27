@@ -37,17 +37,20 @@ inline constexpr int server_settings_panel_x(int column){return settings_x+colum
 inline unsigned pointer_command(int page,int kind,int target,bool click){return 0x10000000u|(unsigned(page)<<20)|(unsigned(kind)<<16)|(click?0x8000:0)|unsigned(target);}
 struct DesktopHit {int kind=-1,target=0;};
 struct SearchButton {int row,x,width;};
-inline std::array<SearchButton,5> search_toolbar(bool shaders){
- return {{{0,70,shaders?400:780},{1,shaders?490:870,360},{3,shaders?870:1250,270},
-          {16,1160,shaders?360:0},{17,1540,300}}};
+inline std::array<SearchButton,6> search_toolbar(bool shaders){
+ return shaders?std::array<SearchButton,6>{{{0,70,340},{1,425,280},{3,720,210},{16,945,270},{17,1230,250},{33,1495,345}}}
+              :std::array<SearchButton,6>{{{0,70,600},{1,685,300},{3,1000,210},{16,0,0},{17,1225,250},{33,1495,345}}};
 }
 inline DesktopHit search_toolbar_hit(bool shader,int x,int y){
  if(y>=258&&y<334)for(auto item:search_toolbar(shader))
   if(x>=item.x&&x<item.x+item.width)return {3,item.row};
  return {};
 }
+inline constexpr SearchButton installed_toolbar[]={{0,70,765},{2,850,270},{33,1135,345},{3,1495,345}};
 // The Mods toolbar shares geometry between painting and desktop picking.
+inline constexpr int content_upload=33;
 inline constexpr SearchButton mod_tabs[]={{18,460,180},{16,650,205},{17,865,195},{32,1070,220}};
+inline constexpr SearchButton mod_upload{content_upload,1460,380};
 inline constexpr SearchButton mod_tools[]={{0,70,495},{1,580,335},{3,930,225},{2,1170,240},{19,1425,415}};
 inline bool mod_tool_visible(int row,bool installed,bool preset){
  return (row!=2||installed)&&(row!=19||preset);
@@ -55,6 +58,7 @@ inline bool mod_tool_visible(int row,bool installed,bool preset){
 inline DesktopHit content_hit(int x,int y,int count,bool local,bool grid,bool mods,bool shader){
  if(mods&&y>=173&&y<241){
   for(auto item:mod_tabs)if(x>=item.x&&x<item.x+item.width)return {3,item.row};
+  if(x>=mod_upload.x&&x<mod_upload.x+mod_upload.width)return {3,mod_upload.row};
   return {};
  }
  if(y>=258&&y<334){
@@ -63,9 +67,7 @@ inline DesktopHit content_hit(int x,int y,int count,bool local,bool grid,bool mo
    return {};
   }
   if(!local)return search_toolbar_hit(shader,x,y);
-  if(x>=70&&x<1165)return {3,0};
-  if(x>=1185&&x<1495)return {3,2};
-  if(x>=1515&&x<1840)return {3,3};
+  for(auto item:installed_toolbar)if(x>=item.x&&x<item.x+item.width)return {3,item.row};
  }
  for(int i=0;i<count;++i){
   int dx=x-70-(grid?i%4*440:0),dy=y-352-(grid?i/4*184:i*69),w=grid?424:1744;

@@ -237,7 +237,7 @@ inline void mod_button(Canvas& c,SearchButton item,int y,const char* text,bool f
  int x=item.x,w=item.width,h=y==173?68:76;
  if(focus)selection(c,x,y,w,h);
  c.rounded(x,y,w,h,16,ink(focus?0x355c48:selected?0x244438:0x14251e));
- menu_symbol(c,x+19,y+h/2-16,item.row==32?34:item.row==3&&!std::strcmp(text,"List view")?26:item.row,selected?0xd0ff9a:0xc7f4cf);
+ menu_symbol(c,x+19,y+h/2-16,item.row==content_upload?42:item.row==32?34:item.row==3&&!std::strcmp(text,"List view")?26:item.row,selected?0xd0ff9a:0xc7f4cf);
  title(c,x+64,y+h/2-16,text,27,w-78);
  if(selected)c.rounded(x+24,y+h-6,w-48,4,2,ink(0xd0ff9a));
 }
@@ -247,7 +247,7 @@ inline void action(Canvas& c,int x,int y,int w,const char* text,bool active,bool
  if(active)selection(c,x,y,w,height);const std::string_view caption=text;
  int symbol=caption=="Mods"?17:caption=="Shaders"?41:caption=="Resource packs"?34:
   caption=="Duplicate instance"?23:caption=="Delete instance"||caption=="Uninstall"?28:
-  caption=="Done"?40:caption=="Browser / reports"?42:caption=="Instance settings"?20:
+  caption=="Done"?40:caption=="Browser uploads"||caption=="Browser / reports"?42:caption=="Instance settings"?20:
   caption=="Repair download"?37:caption=="Guest accounts"?29:caption=="Create & download"?1:
   caption.starts_with("Play")||caption=="Download & play"?27:caption.find("playit.gg")!=caption.npos?21:
   caption.find("Microsoft")!=caption.npos||caption.find("offline profile")!=caption.npos?31:-1;
@@ -357,14 +357,14 @@ inline void compose_content(Canvas& c) noexcept {
   c.rounded(70,338+slide,620,548,28,ink(0x10221c));if(page==5&&fields[96][0])content_icon(c,275,402+slide,204,fields[96].data());else block(c,275,402+slide,204,page==1?number(24):number(18));title(c,105,690+slide,page==1?fields[22].data():fields[16].data(),42,540);label(c,108,761+slide,"Java Edition / instance",24,0x8db69a);
   if(page==1){row_control(c,320+slide,"Version",fields[23].data(),row==0);row_control(c,430+slide,"Loader",fields[82].data(),row==1,true);row_control(c,540+slide,"Name",fields[22].data(),row==2);row_control(c,650+slide,"Icon","Choose instance icon",row==3);action(c,760,774+slide,1080,"Create & download",row==4,true);wrap(c,790,884+slide,fields[70].data(),1000,1);}
   else{row_control(c,310+slide,"Instance name",fields[16].data(),row==0);row_control(c,420+slide,"Instance icon",fields[96][0]?"Custom image  /  Choose built-in icon":"Choose instance icon",row==1);if(!std::strcmp(fields[103].data(),"VANILLA"))action(c,760,535+slide,1080,"Shaders",row==3);
-  else{action(c,760,535+slide,520,"Mods",row==2);action(c,1320,535+slide,520,"Shaders",row==3);}action(c,760,630+slide,520,"Resource packs",row==4);action(c,1320,630+slide,520,"Duplicate instance",row==7);action(c,760,820+slide,520,"Done",row==5,true);action(c,1320,820+slide,520,"Delete instance",row==6);mod_button(c,{21,760,520},725+slide,"Worlds",row==9,false);action(c,1320,725+slide,520,"Browser / reports",row==8);}
+  else{action(c,760,535+slide,520,"Mods",row==2);action(c,1320,535+slide,520,"Shaders",row==3);}action(c,760,630+slide,520,"Resource packs",row==4);action(c,1320,630+slide,520,"Duplicate instance",row==7);action(c,760,820+slide,520,"Done",row==5,true);action(c,1320,820+slide,520,"Delete instance",row==6);mod_button(c,{21,760,520},725+slide,"Worlds",row==9,false);action(c,1320,725+slide,520,"Browser uploads",row==8);}
  }else if(page==15){
-  label(c,70,185,"MCVR browser & reports",54);title(c,75,265,fields[16].data(),30,1700);
+  label(c,70,185,"Browser uploads",54);title(c,75,265,fields[16].data(),30,1700);
   label(c,75,345,fields[107].data(),30,0xa9eab6);
   if(fields[108][0]){
    matrix_qr(c,75,410,440,false);
    label(c,640,390,"Pairing code",24,0xa9eab6);title(c,640,440,fields[109].data(),72,1160);
-   wrap(c,640,555,"Scan the QR to report a bug or share a working mod. Enter the code for uploads.",1140,2);
+   wrap(c,640,555,"Scan the QR or enter the code to upload mods, packs, shaders or worlds, or to report a bug.",1140,2);
    wrap(c,640,635,"Use the same local network. Keep this screen open.",1140,1);
    label(c,640,715,"Browser address",24,0xa9eab6);title(c,640,760,fields[108].data(),36,1150);
    const char* separator=std::strchr(fields[110].data(),'/');if(separator&&std::atoi(separator+1)>1){label(c,640,840,"Left / right  Choose network address",24);label(c,1600,840,fields[110].data(),24);}
@@ -385,11 +385,12 @@ inline void compose_content(Canvas& c) noexcept {
    title(c,70,175,"Mods",51,210);
    char total[32];std::snprintf(total,sizeof total,"%d results",number(83));
    title(c,235,199,total,23,215,0x9cb9a7);
-   title(c,1310,194,fields[107].data(),23,530,0x9cb9a7);
+   title(c,1310,194,fields[107].data(),23,140,0x9cb9a7);
    for(auto item:mod_tabs){
     const char* name=item.row==32?"Modpacks":item.row==18?"Browse":item.row==16?"Approved":"Installed";
     mod_button(c,item,173,name,row==item.row,item.row==(local?17:approved?16:!std::strcmp(fields[103].data(),"PACKS")?32:18));
    }
+   mod_button(c,{content_upload,1460,380},173,"Browser uploads",row==content_upload,false);
    char queue[64];std::snprintf(queue,sizeof queue,"Download all (%d)",number(91));
    for(auto item:mod_tools){
     if(!mod_tool_visible(item.row,local,extraButton))continue;
@@ -401,16 +402,15 @@ inline void compose_content(Canvas& c) noexcept {
   char count[64];std::snprintf(count,sizeof count,"%d %s",number(83),local?(number(83)==1?"file":"files"):(number(83)==1?"result":"results"));
   label(c,1840-int(Canvas::text_width(count,25)),202,count,25,0x9cb9a7);
   if(local){
-   action(c,70,258,mods?(extraButton?445:765):1095,fields[92].data(),row==0);
-   if(mods&&extraButton)action(c,535,258,300,"Approved",row==16);
-   if(mods)action(c,855,258,310,fields[124].data(),row==1);
-   action(c,1185,258,310,grid?"List view":"Grid view",row==2);
-   action(c,1515,258,325,"Browse",row==3,true);
+   for(auto item:installed_toolbar){
+    const char* text=item.row==0?fields[92].data():item.row==2?(grid?"List view":"Grid view"):item.row==content_upload?"Browser uploads":"Browse";
+    action(c,item.x,258,item.width,text,row==item.row,item.row==3);
+   }
   }else{
    char queue[64];std::snprintf(queue,sizeof queue,"Download all (%d)",number(91));
    for(auto item:search_toolbar(extraButton)){
     if(!item.width)continue;
-    const char* text=item.row==0?fields[92].data():item.row==1?queue:item.row==3?(grid?"List view":"Grid view"):item.row==16?fields[95].data():"Installed";
+    const char* text=item.row==0?fields[92].data():item.row==1?queue:item.row==3?(grid?"List view":"Grid view"):item.row==16?fields[95].data():item.row==content_upload?"Browser uploads":"Installed";
     action(c,item.x,258,item.width,text,row==item.row,item.row==1&&number(91)>0);
    }
   }

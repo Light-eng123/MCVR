@@ -5,7 +5,8 @@ https://github.com/Shadow1363/MCVR
 Modifications in this fork through 2026-12-27 add an FPS mode (flat-screen
 Present mode), a one-time Max FPS 260 / VSync off unlock for Immediate and
 Mailbox modes, dual-stack IPv6/IPv4 networking, a pre-JVM AudioOut warm-up
-that fixes Minecraft Java 1.21.11 startup on PS5 firmware 14.10, and
+that fixes Minecraft Java 1.21.11 startup on PS5 firmware 14.10, direct
+Browser uploads shortcuts in the Mods, Shaders and Resource packs screens, and
 cross-platform host build helpers. These
 modifications are licensed under GPL-3.0-or-later. All upstream notices and
 credits below are retained.
