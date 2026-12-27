@@ -508,6 +508,7 @@ public final class ProsperoLauncher {
   return ProsperoVR.prepare(instance.psvr2||instance.hybrid,instance.version,instance.loader,selectedWork(),
       Path.of("/app0/assets/java25/ports/vivecraft-psvr2.jar"));
  }
+ static boolean selectedVR(){return current.detail.psvr2||current.detail.hybrid;}
  static String prepareControlifyKeyboard()throws java.io.IOException{if(current.detail.couch)return "SKIPPED_COUCH";if(current.detail.psvr2)return "SKIPPED_PSVR2";return ProsperoControlifyKeyboard.prepare(selectedWork(),current.detail.version,current.detail.loader,
      Path.of("/app0/assets/java25/ports/prosperocraft-controlify-keyboard.jar"));}
  static String selectedRenderSize(){int[]size=ProsperoLibrary.RESOLUTIONS[current.library.settings().resolution];return size[0]+"x"+size[1];}

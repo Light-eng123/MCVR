@@ -65,7 +65,7 @@ public final class ClientStartup25 {
  public static String configurationSummary(Path work)throws IOException{
   StringBuilder result=new StringBuilder("PS5_OPTIONS_BEFORE_MAIN");
   String text=Files.readString(work.resolve("options.txt"),StandardCharsets.UTF_8);
-  for(String key:new String[]{"version","graphicsPreset","renderDistance","simulationDistance"}){
+  for(String key:new String[]{"version","graphicsPreset","renderDistance","simulationDistance","maxFps","enableVsync"}){
    String value=text.lines().filter(line->line.startsWith(key+":")).map(line->line.substring(key.length()+1)).findFirst().orElse("<missing>");
    result.append(" ").append(key).append("=").append(value.substring(0,Math.min(value.length(),64)));
   }
@@ -109,6 +109,23 @@ public final class ClientStartup25 {
    Files.move(temporary,options,StandardCopyOption.REPLACE_EXISTING);
   }
   Files.writeString(marker,"AudioOut speaker candidate067:legacy zero master/music unmuted once;backup options.before-audio067.txt. Later user volume changes preserved.\n",StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW);
+ }
+ public static void preparePresentFps(Path work)throws IOException{preparePresentFps(work,System.getenv("MCVR_PRESENT_MODE"));}
+ static void preparePresentFps(Path work,String mode)throws IOException{
+  String choice=ProsperoPresent.uncapped(mode);if(choice==null)return;
+  Path marker=work.resolve("present-fps-013.txt");if(Files.exists(marker))return;
+  Path options=work.resolve("options.txt");if(!Files.exists(options))return;
+  String original=Files.readString(options,StandardCharsets.UTF_8);
+  String desired=original.replaceAll("(?m)^maxFps:[^\\r\\n]*","maxFps:260")
+   .replaceAll("(?m)^enableVsync:[^\\r\\n]*","enableVsync:false");
+  if(original.lines().noneMatch(line->line.startsWith("maxFps:")))desired+=(desired.endsWith("\n")?"":"\n")+"maxFps:260\n";
+  if(original.lines().noneMatch(line->line.startsWith("enableVsync:")))desired+=(desired.endsWith("\n")?"":"\n")+"enableVsync:false\n";
+  if(!desired.equals(original)){
+   Path backup=work.resolve("options.before-present-fps013.txt");if(!Files.exists(backup))Files.copy(options,backup);
+   Path temporary=work.resolve("options.presentfps013.tmp");Files.writeString(temporary,desired,StandardCharsets.UTF_8);
+   Files.move(temporary,options,StandardCopyOption.REPLACE_EXISTING);
+  }
+  Files.writeString(marker,"013:present mode "+choice+" unlocked Minecraft framerate once:maxFps=260,enableVsync=false;backup options.before-present-fps013.txt. Later user video settings preserved.\n",StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW);
  }
  /** Real LWJGL system allocator,including paired grow/free and alignment. */
  public static String verifyNativeAllocation(){
@@ -456,6 +473,7 @@ public final class ClientStartup25 {
     }
    }
    catch(Exception failure){console.println("PS5_PSVR2 SKIPPED reason="+failure.getClass().getSimpleName());}
+   if(!ProsperoLauncher.selectedVR())preparePresentFps(work);
    stage("PS5_LAUNCH phase=INSTANCE_READY");
    console.println(configurationSummary(work));
    System.setProperty("user.dir",work.toString());System.setProperty("user.home",work.toString());System.setProperty("java.io.tmpdir",work.resolve("native-cache").toString());

@@ -3,8 +3,10 @@ https://github.com/Light-eng123/MCVR
 MCVR is an independent fork of ProsperoCraft by Shadow1363:
 https://github.com/Shadow1363/MCVR
 Modifications in this fork through 2026-12-27 add an FPS mode (flat-screen
-Present mode), a pre-JVM AudioOut warm-up that fixes Minecraft Java 1.21.11
-startup on PS5 firmware 14.10, and cross-platform host build helpers. These
+Present mode), a one-time Max FPS 260 / VSync off unlock for Immediate and
+Mailbox modes, dual-stack IPv6/IPv4 networking, a pre-JVM AudioOut warm-up
+that fixes Minecraft Java 1.21.11 startup on PS5 firmware 14.10, and
+cross-platform host build helpers. These
 modifications are licensed under GPL-3.0-or-later. All upstream notices and
 credits below are retained.
 

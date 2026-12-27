@@ -619,7 +619,8 @@ void run_test(int i) {
    // skips its desktop getcwd comparison in the native title sandbox.
    {const_cast<char *>("-Dsun.nio.fs.chdirAllowed=true"),nullptr},
    {const_cast<char *>("-Dsun.nio.fs.ps5Sandbox=true"),nullptr},
-   {const_cast<char *>("-Djava.net.preferIPv4Stack=true"),nullptr},
+   // Dual-stack sockets: keep Java's IPv4 preference, but allow IPv6-only servers.
+   {const_cast<char *>("-Djava.net.preferIPv4Stack=false"),nullptr},
    {const_cast<char *>("-Dio.netty.transport.noNative=true"),nullptr},
    {const_cast<char *>("-Dps5.net.traceBindFailures=true"),nullptr},
    {const_cast<char *>("-Dps5.probe.dependencyTrace=true"),nullptr},

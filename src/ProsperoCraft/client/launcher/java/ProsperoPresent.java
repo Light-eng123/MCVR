@@ -10,8 +10,8 @@ final class ProsperoPresent {
     static final List<String> LABELS = List.of("Auto  (game default)", "Immediate", "Mailbox", "FIFO");
     static final List<String> DETAILS = List.of(
         "Game default. Usually FIFO, capped at refresh.",
-        "Uncapped, may tear. Lowest input delay.",
-        "Uncapped, latest frame each refresh.",
+        "Uncapped, may tear. Low delay. First launch sets 260 FPS, VSync off.",
+        "Uncapped, newest frame per refresh. First launch sets 260 FPS, VSync off.",
         "Synced to display. Capped at refresh rate.");
     private final Path saved;
     private final int active;
@@ -35,6 +35,12 @@ final class ProsperoPresent {
             selected = 0;
             warning = "Could not read present mode. Using Auto.";
         }
+    }
+
+    static String uncapped(String mode) {
+        if (mode == null) return null;
+        String choice = mode.trim().toLowerCase(Locale.ROOT);
+        return "immediate".equals(choice) || "mailbox".equals(choice) ? choice : null;
     }
 
     void save(int choice) throws IOException {
